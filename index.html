@@ -150,6 +150,29 @@ td:first-child{color:var(--mut);width:38%;padding-right:8px}
 @media(max-width:760px){.cvStat,.cvPath{grid-template-columns:repeat(2,1fr)}.cvChs{grid-template-columns:1fr}.cvBrand{font-size:24px}#lnHome,#lnExamB{padding:5px 8px!important}}
 @media print{body.prCert *{visibility:hidden!important}body.prCert .exCert,body.prCert .exCert *{visibility:visible!important}body.prCert .exCert{position:fixed;left:5%;top:30%;width:90%;background:#fff;color:#000}body.prCert .exCert b{color:#000}}
 
+/* splash login */
+#splash{display:none}
+#splash.on{display:block;position:fixed;inset:0;z-index:90;overflow:auto;color:#ece9e3;font-family:'IBM Plex Sans Thai',system-ui,sans-serif;background:radial-gradient(900px 520px at 78% 30%,#3a2a12 0,transparent 60%),radial-gradient(700px 500px at 0% 100%,#2a1424 0,transparent 60%),#0e0d11}
+.spIn{min-height:100%;max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center;padding:clamp(20px,4vw,48px)}
+.spBrand{display:flex;align-items:center;gap:12px;margin-bottom:22px}.spAnt{width:52px;height:52px;border-radius:15px;background:#f2b84b;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 8px 28px #f2b84b55}
+.spBrand b{display:block;font:700 22px Prompt,sans-serif;color:#fff}.spBrand span{font:500 13.5px Prompt,sans-serif;color:#f2b84b}
+.spL h1{font:700 clamp(32px,4.4vw,50px)/1.08 Prompt,sans-serif;color:#fff;margin:0 0 12px;text-wrap:balance}.spL h1 em{font-style:normal;color:#f2b84b}
+.spLead{color:#c9c3b8;font-size:16px;line-height:1.7;max-width:540px;margin:0 0 20px}
+.spCard{background:#16151acc;border:1px solid #ffffff1f;border-radius:18px;padding:18px 18px 14px;max-width:440px;backdrop-filter:blur(8px);box-shadow:0 24px 60px #0008}
+.spCH b{display:block;font:600 17px Prompt,sans-serif;color:#fff}.spCH small{color:#9b978e;font-size:12.5px}
+.spCard label{display:block;font-size:13px;color:#b5b0a6;margin:12px 0 0}
+.spCard input:not([type=checkbox]){display:block;width:100%;margin-top:5px;background:#0e0d11;border:1px solid #ffffff2a;border-radius:11px;padding:12px 13px;color:#fff;font:500 16px 'IBM Plex Sans Thai',sans-serif;min-height:46px}
+.spCard input:focus{outline:2px solid #f2b84b;outline-offset:1px;border-color:transparent}
+.spCard .spR{display:flex;align-items:center;gap:8px;font-size:12.5px}.spR input{width:18px;height:18px;accent-color:#f2b84b}
+#spGo{width:100%;margin-top:14px;min-height:48px;border-radius:12px;background:#f2b84b;color:#1b1203;font:600 16px Prompt,sans-serif;border:0;cursor:pointer}#spGo:disabled{opacity:.6}#spGo:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#spMsg{min-height:20px;margin-top:8px;font-size:13px;color:#ffb3a3}.spHelp{display:block;color:#857f75;font-size:11.5px;line-height:1.5}
+.spFacts{list-style:none;display:flex;flex-wrap:wrap;gap:8px 22px;margin:20px 0 0;padding:0;color:#9b978e;font-size:12.5px}.spFacts b{display:block;font:700 20px Prompt,sans-serif;color:#ffdf9e}
+.spArt{width:100%;height:auto;display:block;filter:drop-shadow(0 30px 60px #000a)}
+.spPulse{animation:spP 4s ease-in-out infinite}.spFlick{animation:spF 6s steps(1) infinite}
+@keyframes spP{50%{opacity:.7}}@keyframes spF{0%,100%{opacity:1}92%{opacity:.55}94%{opacity:1}96%{opacity:.7}}
+@media(prefers-reduced-motion:reduce){.spPulse,.spFlick{animation:none}}
+@media(max-width:860px){.spIn{grid-template-columns:1fr;gap:10px}.spR2{order:-1;max-width:520px;margin:0 auto;width:100%}.spBrand{margin-bottom:12px}.spCard{max-width:none}.spLead{font-size:15px}}
+
 #lnTop,#lnToc,#lnPanel,#lnBar,#lnShow,#lnGal{display:none}
 .app.learn{display:block}.app.learn>header,.app.learn>nav,.app.learn>aside,.app.learn #items,.app.learn #bar,.app.learn #vdock,.app.learn #sales,.app.learn .legend{display:none!important}
 .app.learn main{position:fixed;inset:0;height:100vh;z-index:5}.app.learn #loupe{left:10px;right:auto;top:64px}
@@ -186,6 +209,79 @@ td:first-child{color:var(--mut);width:38%;padding-right:8px}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"}}</script>
 </head>
 <body>
+<div id="splash" class="on"><div class="spIn">
+ <div class="spL">
+  <div class="spBrand"><div class="spAnt">🐜</div><div><b>มดงานการป้าย</b><span>สื่อกลางการเรียนรู้งานป้ายแบบครบวงจร</span></div></div>
+  <h1>เรียนรู้งานป้าย<br><em>ครบทุกมิติ</em> ในที่เดียว</h1>
+  <p class="spLead">หมุนดูชิ้นงานจริงแบบ 3D 360° ส่องผิววัสดุระยะใกล้ เข้าใจสเปก วัสดุ ระบบไฟ การติดตั้ง และวิธีแนะนำลูกค้า สำหรับพนักงาน The 101 และมดงานการป้าย</p>
+  <form class="spCard" id="spForm" autocomplete="on" onsubmit="return false">
+   <div class="spCH"><b>เข้าสู่ระบบพนักงาน</b><small>องค์ความรู้ของบริษัท · เปิดได้เฉพาะพนักงาน</small></div>
+   <label>รหัสพนักงาน<input id="spId" autocomplete="username" placeholder="เช่น T0012 หรือ ANT016" maxlength="14" autocapitalize="characters"></label>
+   <label>รหัสผ่าน · เลขบัตรประชาชน 4 ตัวท้าย<input id="spPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••" maxlength="8"></label>
+   <label class="spR"><input type="checkbox" id="spRem"> จำการเข้าระบบในเครื่องนี้</label>
+   <button id="spGo" type="submit">เข้าสู่บทเรียน →</button>
+   <div id="spMsg" role="status"></div>
+   <small class="spHelp">เข้าไม่ได้ ติดต่อ HR · ผู้บริหารที่รหัสซ้ำ 2 บริษัท ต่อท้าย -101 หรือ -ANT</small>
+  </form>
+  <ul class="spFacts"><li><b>67</b>บทเรียน 3D</li><li><b>11</b>หมวดงานป้าย</li><li><b>100</b>คะแนนสอบวัดผล</li><li><b>📱</b>เรียนได้ทุกอุปกรณ์</li></ul>
+ </div>
+ <div class="spR2" aria-hidden="true">
+  <svg viewBox="0 0 640 560" class="spArt">
+   <defs>
+    <linearGradient id="spSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1622"/><stop offset="1" stop-color="#0c0b0f"/></linearGradient>
+    <linearGradient id="spWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2a30"/><stop offset="1" stop-color="#1c1b20"/></linearGradient>
+    <linearGradient id="spWin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".55"/><stop offset="1" stop-color="#ff9e3d" stop-opacity=".18"/></linearGradient>
+    <linearGradient id="spFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2420"/><stop offset="1" stop-color="#0c0b0f"/></linearGradient>
+    <radialGradient id="spHalo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a" stop-opacity=".95"/><stop offset=".55" stop-color="#f2b84b" stop-opacity=".35"/><stop offset="1" stop-color="#f2b84b" stop-opacity="0"/></radialGradient>
+    <radialGradient id="spBox" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#fff6e6"/><stop offset="1" stop-color="#ffd68f"/></radialGradient>
+    <filter id="spGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+    <filter id="spNeon" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+   </defs>
+   <rect width="640" height="560" rx="28" fill="url(#spSky)"/>
+   <g opacity=".5" fill="#fff"><circle cx="80" cy="60" r="1.2"/><circle cx="210" cy="34" r="1"/><circle cx="470" cy="50" r="1.3"/><circle cx="580" cy="96" r="1"/><circle cx="350" cy="22" r=".9"/></g>
+   <!-- facade with ACP cladding grid -->
+   <rect x="60" y="110" width="520" height="350" fill="url(#spWall)"/>
+   <g stroke="#3a3940" stroke-width="1.5"><path d="M60 230H580M190 110V230M320 110V230M450 110V230"/></g>
+   <rect x="60" y="100" width="520" height="12" fill="#3b3a42"/>
+   <!-- halo-lit letters -->
+   <ellipse cx="320" cy="170" rx="230" ry="44" fill="url(#spHalo)" class="spPulse"/>
+   <text x="320" y="190" text-anchor="middle" font-family="Kanit,Prompt,sans-serif" font-weight="800" font-size="62" fill="#ffb84a" filter="url(#spGlow)" opacity=".9">มดงานการป้าย</text>
+   <text x="320" y="186" text-anchor="middle" font-family="Kanit,Prompt,sans-serif" font-weight="800" font-size="62" fill="#17130f" stroke="#4a3a22" stroke-width="1">มดงานการป้าย</text>
+   <!-- blade light box -->
+   <rect x="566" y="250" width="22" height="8" fill="#55545c"/>
+   <circle cx="590" cy="300" r="46" fill="#f2b84b" opacity=".25" filter="url(#spGlow)"/>
+   <circle cx="590" cy="300" r="40" fill="url(#spBox)" stroke="#2c2b31" stroke-width="5"/>
+   <text x="590" y="312" text-anchor="middle" font-family="Kanit,Prompt,sans-serif" font-weight="800" font-size="30" fill="#2a1d0b">101</text>
+   <!-- shop window -->
+   <rect x="96" y="262" width="300" height="198" fill="#141317"/>
+   <rect x="104" y="270" width="284" height="190" fill="url(#spWin)"/>
+   <path d="M246 270V460" stroke="#141317" stroke-width="6"/>
+   <!-- neon ant on clear acrylic -->
+   <rect x="128" y="292" width="98" height="96" rx="8" fill="#ffffff" opacity=".07" stroke="#ffffff" stroke-opacity=".25"/>
+   <g fill="none" stroke="#ff4fa3" stroke-width="3.2" stroke-linecap="round" filter="url(#spNeon)" class="spFlick">
+    <ellipse cx="152" cy="348" rx="12" ry="10"/><ellipse cx="176" cy="344" rx="9" ry="8"/><ellipse cx="198" cy="336" rx="10" ry="9"/>
+    <path d="M204 328l8-14M196 328l2-15M168 352l-8 16M178 352l2 17M186 350l10 15M160 342l-14-6M178 336l-6-12M190 340l10-10"/>
+   </g>
+   <text x="268" y="330" font-family="Sriracha,cursive" font-size="22" fill="#6ff0ff" filter="url(#spNeon)">open</text>
+   <!-- door -->
+   <rect x="430" y="280" width="110" height="180" fill="#121116" stroke="#3a3940" stroke-width="4"/>
+   <rect x="444" y="296" width="82" height="150" fill="url(#spWin)" opacity=".55"/>
+   <circle cx="520" cy="372" r="4" fill="#f2b84b"/>
+   <!-- pavement + reflections -->
+   <rect x="20" y="460" width="600" height="100" fill="url(#spFloor)"/>
+   <ellipse cx="320" cy="472" rx="250" ry="10" fill="#f2b84b" opacity=".18" filter="url(#spGlow)"/>
+   <rect x="104" y="464" width="284" height="40" fill="#ffb84a" opacity=".08"/>
+   <!-- callouts (what you'll learn) -->
+   <g font-family="IBM Plex Sans Thai,sans-serif" font-size="13" fill="#e9e3d6">
+    <path d="M470 150L520 70H600" stroke="#f2b84b" stroke-width="1.4" fill="none"/><circle cx="470" cy="150" r="4" fill="#f2b84b"/><text x="522" y="62">ไฟออกหลัง</text>
+    <path d="M140 300L70 250H22" stroke="#ff4fa3" stroke-width="1.4" fill="none"/><circle cx="140" cy="300" r="4" fill="#ff4fa3"/><text x="18" y="242">นีออนเฟล็กซ์</text>
+    <path d="M590 344V500H580" stroke="#ffd68f" stroke-width="1.4" fill="none"/><circle cx="590" cy="344" r="4" fill="#ffd68f"/><text x="482" y="505">กล่องไฟ 2 หน้า</text>
+    <path d="M250 120L220 60H140" stroke="#9aa3ad" stroke-width="1.4" fill="none"/><circle cx="250" cy="120" r="4" fill="#9aa3ad"/><text x="96" y="52">ผนัง ACP</text>
+   </g>
+  </svg>
+ </div>
+</div></div>
+
 <div class="app">
  <header>
   <div class="logo">A</div>
@@ -2021,8 +2117,8 @@ async function authLogin(id,pin,remember){id=(id||'').trim().toUpperCase().repla
  if(!inner)throw new Error('รหัสผ่านไม่ถูกต้อง');
  await authUnlock(inner.k);authSet({id,n:inner.n,f:inner.f,d:inner.d,p:inner.p,c:inner.c,k:inner.k,a:inner.a},remember);logEv('login')}
 async function authRestore(){let js=null;try{js=sessionStorage.getItem('sml3d.staff')||localStorage.getItem('sml3d.staff')}catch(e){}if(!js)return false;try{const u=JSON.parse(js);await authUnlock(u.k);authSet(u,!!localStorage.getItem('sml3d.staff'));return true}catch(e){authLogout(true);return false}}
-function authLogout(silent){if(AUTHS.user){lnLessonEnd();logEv('logout');logFlush(true)}AUTHS.user=null;SALES={};SALES_CAT={};PORT={img:{},map:{}};TECH=null;LNP={};try{sessionStorage.removeItem('sml3d.staff');localStorage.removeItem('sml3d.staff')}catch(e){}if(!silent){if(LN.on)lnOpen(false);if(ST.on)stOpen(false)}}
-function requireStaff(cb){if(AUTHS.user){cb();return}AUTHS.pend=cb;$('#lgMsg').textContent='';$('#lgPin').value='';$('#login').classList.add('on');setTimeout(()=>$('#lgId').focus(),50)}
+function authLogout(silent){if(AUTHS.user){lnLessonEnd();logEv('logout');logFlush(true)}AUTHS.user=null;SALES={};SALES_CAT={};PORT={img:{},map:{}};TECH=null;LNP={};try{sessionStorage.removeItem('sml3d.staff');localStorage.removeItem('sml3d.staff')}catch(e){}if(!silent){if(LN.on)lnOpen(false);if(ST.on)stOpen(false);splashOn()}}
+function requireStaff(cb){if(AUTHS.user){cb();return}AUTHS.pend=cb;splashOn()}
 async function lgSubmit(){const b=$('#lgGo');b.disabled=true;$('#lgMsg').textContent='กำลังตรวจสอบ…';try{await authLogin($('#lgId').value,$('#lgPin').value,$('#lgRem').checked);$('#login').classList.remove('on');const cb=AUTHS.pend;AUTHS.pend=null;cb&&cb()}catch(e){$('#lgMsg').textContent='❌ '+(e.message||e)}b.disabled=false}
 $('#lgGo').onclick=lgSubmit;$('#lgPin').onkeydown=e=>{if(e.key==='Enter')lgSubmit()};$('#lgId').onkeydown=e=>{if(e.key==='Enter')$('#lgPin').focus()};$('#lgX').onclick=()=>{$('#login').classList.remove('on');AUTHS.pend=null};
 const dbl=(b,msg,fn)=>{if(b.dataset.arm){delete b.dataset.arm;b.textContent=b.dataset.t0;fn();return}b.dataset.t0=b.textContent;b.dataset.arm=1;b.textContent=msg;setTimeout(()=>{if(b.dataset.arm){delete b.dataset.arm;b.textContent=b.dataset.t0}},3000)};
@@ -2127,11 +2223,18 @@ function lnExam(){const el=$('#lnExam'),u=AUTHS.user||{};if(!TECH){requireStaff(
 $('#lnHome').onclick=()=>lnCover(true);$('#lnExamB').onclick=()=>lnExam();
 if(innerWidth<=760)[['lnHome','🏠'],['lnExamB','📝 สอบ'],['lnOut','⎋'],['lnHide','👁'],['lnPB','📖'],['lnExit','✕'],['lnMenu','☰']].forEach(([i,t])=>{const e=$('#'+i);if(e){e.title=e.title||e.textContent;e.textContent=t}});
 
+/* ---------------- 🐜 splash login (ต้องล็อกอินก่อนเข้าระบบ) ---------------- */
+function splashOn(){const sp=$('#splash');sp.classList.add('on');$('#spMsg').textContent='';$('#spPin').value='';setTimeout(()=>{try{$('#spId').focus()}catch(e){}},60)}
+function splashOff(){$('#splash').classList.remove('on')}
+function splashEnter(){const cb=AUTHS.pend;AUTHS.pend=null;splashOff();if(cb){cb();return}const h=decodeURIComponent(location.hash||''),q=new URLSearchParams(location.search).get('learn');const m=h.match(/learn(?:=([^&]+))?/);const c=(m&&m[1])||q||null;LN.coverSeen=0;lnOpen(true,c)}
+async function spSubmit(){const b=$('#spGo');b.disabled=true;$('#spMsg').textContent='กำลังตรวจสอบ…';try{await authLogin($('#spId').value,$('#spPin').value,$('#spRem').checked);$('#spMsg').textContent='';splashEnter()}catch(e){$('#spMsg').textContent='❌ '+(e.message||e)}b.disabled=false}
+$('#spForm').onsubmit=e=>{e.preventDefault();spSubmit();return false};$('#spId').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#spPin').focus()}};
+
 /* ---------------- boot ---------------- */
 (async()=>{try{await Promise.race([Promise.all(['600 64px Prompt','700 64px Prompt','500 64px Prompt'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))])}catch(e){}
  window.__sel=i=>{S.cat=ITEMS[i].cat;renderNav();selectItem(ITEMS[i])};window.__app={S,ITEMS,applyEnv,buildScene,renderBar};
  $('#bTools').onclick=()=>setTools(!S.hide);$('#bWide').onclick=()=>setWide(!S.wide);$('#bPad').onclick=()=>setPad(!FP.pad);$('#bFpx').onclick=()=>{FP.on?fpExit():fpEnter();renderBar()};$('#hh').oninput=e=>{S.hh=+e.target.value;$('#hhv').textContent=S.hh+' ซม.';clearTimeout(window.__hht);window.__hht=setTimeout(()=>buildScene(false),120)};$('#dim2').oninput=e=>{S.dim=+e.target.value;const d=$('#dim');if(d){d.value=S.dim;$('#dimv').textContent=Math.round(S.dim*100)+'%'}};$('#fph').onclick=()=>{$('#fph').classList.contains('mini')?fpHelp():$('#fph').classList.add('mini')};
-makeTextures();resize();renderNav();selectItem(ITEMS[0]);animate();authRestore().finally(lnBoot);const l=$('#loading');l.style.opacity=0;setTimeout(()=>l.remove(),450)})();
+makeTextures();resize();renderNav();selectItem(ITEMS[0]);animate();authRestore().then(ok=>{if(ok)splashEnter();else splashOn()});const l=$('#loading');l.style.opacity=0;setTimeout(()=>l.remove(),450)})();
 </script>
 </body>
 </html>
