@@ -2129,7 +2129,7 @@ if(innerWidth<=760)[['lnHome','🏠'],['lnExamB','📝 สอบ'],['lnOut','⎋
 
 /* ---------------- boot ---------------- */
 (async()=>{try{await Promise.race([Promise.all(['600 64px Prompt','700 64px Prompt','500 64px Prompt'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))])}catch(e){}
- window.__sel=i=>{S.cat=ITEMS[i].cat;renderNav();selectItem(ITEMS[i])};window.__app={S,ITEMS,applyEnv,buildScene,renderBar};return[b.min.x,b.min.y,b.min.z,b.max.x,b.max.y,b.max.z]}};
+ window.__sel=i=>{S.cat=ITEMS[i].cat;renderNav();selectItem(ITEMS[i])};window.__app={S,ITEMS,applyEnv,buildScene,renderBar};
  $('#bTools').onclick=()=>setTools(!S.hide);$('#bWide').onclick=()=>setWide(!S.wide);$('#bPad').onclick=()=>setPad(!FP.pad);$('#bFpx').onclick=()=>{FP.on?fpExit():fpEnter();renderBar()};$('#hh').oninput=e=>{S.hh=+e.target.value;$('#hhv').textContent=S.hh+' ซม.';clearTimeout(window.__hht);window.__hht=setTimeout(()=>buildScene(false),120)};$('#dim2').oninput=e=>{S.dim=+e.target.value;const d=$('#dim');if(d){d.value=S.dim;$('#dimv').textContent=Math.round(S.dim*100)+'%'}};$('#fph').onclick=()=>{$('#fph').classList.contains('mini')?fpHelp():$('#fph').classList.add('mini')};
 makeTextures();resize();renderNav();selectItem(ITEMS[0]);animate();authRestore().finally(lnBoot);const l=$('#loading');l.style.opacity=0;setTimeout(()=>l.remove(),450)})();
 </script>
