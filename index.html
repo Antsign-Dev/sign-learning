@@ -208,6 +208,8 @@ td:first-child{color:var(--mut);width:38%;padding-right:8px}
 
 #hvTip{position:fixed;left:0;top:0;z-index:60;pointer-events:none;max-width:260px;background:#0e0f11ee;border:1px solid #f2b84b66;border-radius:10px;padding:8px 10px;color:#ece9e3;font-size:12px;line-height:1.45;opacity:0;transition:opacity .15s;backdrop-filter:blur(6px)}
 #hvTip.on{opacity:1}#hvTip b{display:block;font:600 13px Prompt,sans-serif;color:#ffdf9e;margin-bottom:3px}#hvTip span{display:block}#hvTip i{font-style:normal;color:#9b978e;display:inline-block;min-width:54px}#hvTip small{display:block;color:#a9a59c;margin-top:3px}
+/* flow: login → cover → learn → logout → login; the old catalogue page is never shown */
+.app:not(.learn){visibility:hidden!important}
 #lnTop,#lnToc,#lnPanel,#lnBar,#lnShow,#lnGal{display:none}
 .app.learn{display:block}.app.learn>header,.app.learn>nav,.app.learn>aside,.app.learn #items,.app.learn #bar,.app.learn #vdock,.app.learn #sales,.app.learn .legend{display:none!important}
 .app.learn main{position:fixed;inset:0;height:100vh;z-index:5}.app.learn #loupe{left:10px;right:auto;top:64px}
@@ -2037,7 +2039,7 @@ const LN_ORDER=()=>CATS.flatMap(c=>ITEMS.filter(i=>i.cat===c.id));
 const lnCatName=it=>{const c=CATS.find(c=>c.id===it.cat);return c?`บทที่ ${CATS.indexOf(c)+1} · ${c.name}`:''};
 const lnEsc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function lnURL(it){const u=location.href.split('#')[0];return u+'#learn='+encodeURIComponent(it.code)}
-function lnOpen(on,code){LN.on=on;$('.app').classList.toggle('learn',on);if(on){if(code){const it=ITEMS.find(i=>i.code===code);if(it&&it!==S.item){S.cat=it.cat;renderNav();S.item=it;S.o={};(it.opts||[]).forEach(g=>S.o[g.key]=g.def);S.H=it.scales?it.scales[it.def??0]:null;S.compare=false;S.explode=0;renderItems();renderBar()}}
+function lnOpen(on,code){if(!on&&AUTHS.user){authLogout();return}LN.on=on;$('.app').classList.toggle('learn',on);if(on){if(code){const it=ITEMS.find(i=>i.code===code);if(it&&it!==S.item){S.cat=it.cat;renderNav();S.item=it;S.o={};(it.opts||[]).forEach(g=>S.o[g.key]=g.def);S.H=it.scales?it.scales[it.def??0]:null;S.compare=false;S.explode=0;renderItems();renderBar()}}
   ST.on=true;ST.spin=true;ST.ang=0;$('#sales').classList.remove('on');$('#bStudio').classList.remove('on');lpOpen(false);LNP[S.item.code]=Object.assign(LNP[S.item.code]||{},{seen:1});lnSave();lnLessonStart();logEv('open',{code:S.item.code});if(!code&&!LN.coverSeen)lnCover(true);
   try{history.replaceState(null,'','#learn='+encodeURIComponent(S.item.code))}catch(e){}
   requestAnimationFrame(()=>{resize();buildScene(true);lnApplyView()})}
