@@ -754,11 +754,13 @@ function demoArt(kind,aspect){const key=kind+'|'+(S.text||'')+'|'+aspect.toFixed
   x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';if(kind==='bear'||kind==='laundry'){x.lineWidth=fs*.22;x.strokeStyle=P[2];x.strokeText(txt,tx,ty)}x.fillStyle=P[1];x.fillText(txt,tx,ty);
   x.font=`600 ${fs*.36}px Prompt`;x.fillStyle=P[3];x.fillText(P[4],tx,ty+fs*.85)}));ARTC[key]=t;return t}
 function coverTex(t,iw,ih,aspect){const c=t.clone();c.needsUpdate=true;const ta=iw/ih;if(ta>aspect){c.repeat.set(aspect/ta,1);c.offset.set((1-aspect/ta)/2,0)}else{c.repeat.set(1,ta/aspect);c.offset.set(0,(1-ta/aspect)/2)}c.colorSpace=THREE.SRGBColorSpace;return c}
+const FACES_OPT=(show)=>({key:'faces',label:'อาร์ตหน้าป้าย',def:'2',choices:[['2','2 หน้า · อาร์ตทั้งสองด้าน'],['1w','1 หน้า · หลังอะคริลิคขาว (สว่าง ไม่มีลาย)'],['1z','1 หน้า · หลังปิดซิงค์ทึบ']],...(show?{show}:{})});
+const FACES_SPECS=[['อาร์ต 2 หน้า','เห็นได้ทั้ง 2 ทิศทางของถนน/คนเดิน · พิมพ์อาร์ต 2 แผ่น (ค่าพิมพ์และไฟ ×2) · แต่ละด้านพิมพ์อ่านปกติ ไม่ต้องกลับกระจก'],['อาร์ต 1 หน้า','ประหยัดค่าพิมพ์ ~40–50% · ใช้เมื่อมองเห็นได้ทางเดียว (ติดมุมตึก ปลายซอย ผนังข้างร้าน) · ด้านหลังปิดซิงค์ทึบ หรืออะคริลิคขาวเปล่า'],['หลังอะคริลิคขาว','มีไฟเหมือนกัน ด้านหลังสว่างแต่ไม่มีลาย — ดูเรียบร้อยตอนกลางคืน'],['หลังซิงค์ทึบ','ไม่มีไฟด้านหลัง ประหยัดไฟ LED ครึ่งหนึ่ง กันน้ำดี พ่นสีเดียวกับขอบ']];
 function lightboxPro(b,H,o){const blade=o.mount==='blade';const G=blade?new THREE.Group():null;
  const add=(obj,pos,ex)=>{if(blade){at(obj,...pos);G.add(obj)}else b.add(obj,pos,ex||[0,0,0])};
  const pcs=lbPieces(o.shape,H);const[x0,y0,x1,y1]=bounds(pcs);const W=x1-x0,Hh=y1-y0;const d=blade?Math.max(10,Math.min(16,H*.16)):Math.max(8,Math.min(16,H*.14));
  const sc_=LBSIDE.find(c=>c[0]===o.side)||LBSIDE[0];const sideMat=o.side==='lit'?b.litMat(new THREE.MeshStandardMaterial({color:0xf4f4f2,roughness:.4,side:THREE.DoubleSide}),.75,0xfff8ee):new THREE.MeshStandardMaterial({color:sc_[2],roughness:.45,metalness:['silver','gold'].includes(o.side)?.6:.1,side:THREE.DoubleSide});
- add(ext(pcs,d,[INVIS,sideMat]),[0,0,0],[0,0,H*.15]);add(ext(pcs,.4,M.paint(0x202020,.6)),[0,0,0],[0,0,0]);
+ add(ext(pcs,d,[INVIS,sideMat]),[0,0,0],[0,0,H*.15]);if(!blade)add(ext(pcs,.4,M.paint(0x202020,.6)),[0,0,0],[0,0,0]);
  // LEDs inside
  const n=blade?Math.max(4,Math.round(W*Hh/Math.pow(Math.max(6,H*.11),2)*.75)):ledGrid(b,pcs,{z:.6,pitch:Math.max(6,H*.11),margin:3,ex:[0,0,H*.08]});
  // face art
@@ -770,11 +772,13 @@ function lightboxPro(b,H,o){const blade=o.mount==='blade';const G=blade?new THRE
   else{const P=TXT.board&&S.text?.trim()?SHAPES.text:A_P;const L=sc(P,H*(TXT.board&&S.text?.trim()?1:.82)).map(q=>({o:q.o.map(v=>[v[0],v[1]+(TXT.board&&S.text?.trim()?0:H*.09)]),h:q.h.map(h=>h.map(v=>[v[0],v[1]+(TXT.board&&S.text?.trim()?0:H*.09)]))}));
    const bf=planeUV(facePcs,b.litMat(new THREE.MeshStandardMaterial({color:o.face==='black'?0x111111:0xf6f6f4,roughness:.4}),o.face==='black'?.05:1.1,0xfff8ee));const lf=planeUV(L,b.litMat(new THREE.MeshStandardMaterial({color:new THREE.Color(NEONC[o.lc]||0xff7417).multiplyScalar(.9),roughness:.4}),1.15,NEONC[o.lc]||0xff7417));
    if(flip){bf.rotation.y=lf.rotation.y=Math.PI}add(bf,[0,0,z],[0,0,H*.4]);add(lf,[0,0,z+(flip?-.03:.03)],[0,0,H*.45])}};
- mkFace(zf,false);if(blade)mkFace(trim?.25:-.03,true);
+ mkFace(zf,false);const one=blade&&o.faces&&o.faces!=='2';
+ if(blade&&!one)mkFace(-.06,true);
+ else if(one){const bm=o.faces==='1w'?b.litMat(new THREE.MeshStandardMaterial({color:0xf6f6f4,roughness:.35,name:'อะคริลิคขาวขุ่น (หลังเปล่า)'}),.8,0xfff8ee):new THREE.MeshStandardMaterial({color:sc_[2],roughness:.45,metalness:['silver','gold'].includes(o.side)?.6:.1,name:'ซิงค์ปิดหลัง (พ่นสีโรงงาน)'});const bp=planeUV(facePcs,bm);bp.rotation.y=Math.PI;bp.userData.part=o.faces==='1w'?'ด้านหลัง · อะคริลิคขาวเปล่า (ไม่มีอาร์ต)':'ด้านหลัง · ซิงค์ปิดทึบ (ไม่มีไฟ)';add(bp,[0,0,-.06],[0,0,H*.4])}
  // flash sheet (glows out at high dimmer)
  const fl=new THREE.MeshBasicMaterial({color:0xfff6e6,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0});const fsP=planeUV(facePcs,fl);fsP.userData.noShadow=true;add(fsP,[0,0,(trim?d:d+.03)+.12],[0,0,H*.4]);b.glow.push({m:fl,s:.22,day:.5,p:3});
  // trim (คิ้ว)
- if(trim){const tm=new THREE.MeshStandardMaterial({color:o.side==='lit'?0x161616:sc_[2],roughness:.4,metalness:['silver','gold'].includes(o.side)?.6:.1});const ring=pcs.map(q=>({o:orient(offset(q.o,.45),true),h:[orient(offset(q.o,-tw),false)]}));add(ext(ring,1.1,tm,.25),[0,0,d-.2],[0,0,H*.5]);if(blade)add(ext(ring,1.1,tm,.25),[0,0,-.9],[0,0,0])}
+ if(trim){const tm=new THREE.MeshStandardMaterial({color:o.side==='lit'?0x161616:sc_[2],roughness:.4,metalness:['silver','gold'].includes(o.side)?.6:.1});const ring=pcs.map(q=>({o:orient(offset(q.o,.45),true),h:[orient(offset(q.o,-tw),false)]}));add(ext(ring,1.1,tm,.25),[0,0,d-.2],[0,0,H*.5]);if(blade)add(ext(ring,1.1,tm,.25),[0,0,-1.15],[0,0,0])}
  if(blade){const off=Math.max(10,H*.18);G.rotation.y=Math.PI/2;b.add(G,[-d/2,0,off+x1],[0,0,0]);
   const arm=new THREE.MeshStandardMaterial({color:sc_[2]===0xffffff||o.side==='lit'?0x161616:sc_[2],roughness:.4,metalness:.3});const br=o.br||'tube';const round=br.startsWith('round');const yc=(y0+y1)/2;
   const bar=(len,pos)=>{const m=round?mesh(new THREE.CylinderGeometry(1.3,1.3,len,16),arm,[Math.PI/2,0,0]):box(2.5,2.5,len,arm);b.add(m,pos)};const wp=y=>b.add(round?cylZ(5,.6,arm,24):box(10,10,.6,arm),[0,y,.3]);
@@ -782,7 +786,7 @@ function lightboxPro(b,H,o){const blade=o.mount==='blade';const G=blade?new THRE
   else if(br.endsWith('side')){bar(off+2,[0,yc,(off+2)/2]);b.add(box(.6,Math.max(6,H*.12),8,arm),[0,yc,off+1.6]);wp(yc)}
   else{const yt=y1+6;bar(off+W*.85,[0,yt,(off+W*.85)/2]);[.2,.8].forEach(f=>b.add(box(.6,7,5,arm),[0,yt-4.5,off+W*f]));wp(yt)}}
  else{b.kit={duck:Math.max(2,Math.round(W/60)+1)};glowPlane(b,pcs,0xfff3e0,Math.max(6,H*.22),.85)}
- const area=W*Hh/1e4*(blade?2:1);b.stats={leds:n*(blade?2:1),watt:ledW(n*(blade?2:1)),area,depth:d};if(o.light==='off'){b.lit.forEach(({m})=>m.emissiveIntensity=0);b.lit=[];b.glow.forEach(({m})=>m.opacity=0);b.glow=[];b.stats={area,depth:d}}}
+ const nf=blade?(o.faces==='1z'?1:2):1,area=W*Hh/1e4*(blade&&o.faces==='2'||blade&&!o.faces?2:1);b.stats={leds:n*nf,watt:ledW(n*nf),area,depth:d};if(o.light==='off'){b.lit.forEach(({m})=>m.emissiveIntensity=0);b.lit=[];b.glow.forEach(({m})=>m.opacity=0);b.glow=[];b.stats={area,depth:d}}}
 
 function lightTexPanel(t){return new THREE.MeshStandardMaterial({color:0xffffff,map:t,emissiveMap:t,emissive:0xffffff,emissiveIntensity:0,roughness:.35})}
 
@@ -1005,15 +1009,15 @@ const ITEMS=[
 {cat:6,code:'LBX-PRO',name:'กล่องไฟงานจริง: หลายทรง · มี/ไม่มีคิ้ว · ใส่อาร์ตเอง',en:'Light box pro · shapes, trim / trimless, custom art, blade',mount:'wall',scales:[40,60,80,120],def:1,useText:true,artUpload:true,kit:'LBX',
  opts:[{key:'shape',label:'ทรงกล่อง',def:'square',choices:[['rect','สี่เหลี่ยมผืนผ้า'],['square','สี่เหลี่ยมมุมมน'],['circle','วงกลม'],['hex','หกเหลี่ยม'],['oval','วงรี'],['egg','ทรงไข่'],['pill','แคปซูล'],['contour','ไดคัทตามโลโก้/ข้อความ']]},
   {key:'trim',label:'ขอบหน้า',def:'trim',choices:[['trim','มีคิ้ว (กรอบครอบหน้า)'],['flush','ไม่มีคิ้ว (หน้าเรียบเสมอขอบ)']]},
-  {key:'mount',label:'การติดตั้ง',def:'wall',choices:[['wall','1 หน้า ติดผนัง'],['blade','2 หน้า ยื่นตั้งฉาก (ป้ายยื่น)']]},{key:'br',label:'ขายึดป้ายยื่น (เมื่อเลือก 2 หน้า)',def:'tube',choices:[['tube','ท่อกลม 2 แขน'],['box-side','เหล็กกล่อง ยึดข้าง'],['box-top','เหล็กกล่อง ยึดบน'],['round-side','เหล็กกลม ยึดข้าง'],['round-top','เหล็กกลม ยึดบน']]},{key:'light',label:'ไฟ',def:'on',choices:[['on','มีไฟ (กล่องไฟ)'],['off','ไม่มีไฟ (ซิงค์พับ/พ่นสี)']]},
+  {key:'mount',label:'การติดตั้ง',def:'wall',choices:[['wall','ติดผนัง (เห็น 1 หน้า)'],['blade','ยื่นตั้งฉาก (ป้ายยื่น)']]},FACES_OPT(o=>o.mount==='blade'),{key:'br',label:'ขายึดป้ายยื่น (เมื่อเลือก 2 หน้า)',def:'tube',choices:[['tube','ท่อกลม 2 แขน'],['box-side','เหล็กกล่อง ยึดข้าง'],['box-top','เหล็กกล่อง ยึดบน'],['round-side','เหล็กกลม ยึดข้าง'],['round-top','เหล็กกลม ยึดบน']]},{key:'light',label:'ไฟ',def:'on',choices:[['on','มีไฟ (กล่องไฟ)'],['off','ไม่มีไฟ (ซิงค์พับ/พ่นสี)']]},
   {key:'art',label:'อาร์ตหน้ากล่อง',def:'noodle',choices:[['cafe','ตัวอย่าง: คาเฟ่'],['noodle','ตัวอย่าง: ก๋วยเตี๋ยว'],['bear','ตัวอย่าง: เครื่องดื่ม'],['laundry','ตัวอย่าง: ซักผ้า'],['upload','📁 อาร์ตของฉัน']]},
   {key:'side',label:'สีขอบข้าง/คิ้ว · สีพ่นโรงงาน',swatch:true,def:'purple',choices:LBSIDE},
   {key:'face',label:'พื้นหน้า (ทรงไดคัท)',def:'white',choices:[['white','ขาวโปร่งแสง'],['black','ดำทึบ (ไฟเฉพาะตัวอักษร)']]},neonOpt('lc','สีตัวอักษร (ทรงไดคัท)','orange')],
  build(b,H,o){lightboxPro(b,H,o)},
- desc:'กล่องไฟแบบที่ร้านทำจริง: เลือกทรงได้ 7 แบบ (สี่เหลี่ยม มุมมน วงกลม วงรี ทรงไข่ แคปซูล ไดคัทตามโลโก้) เลือกมีคิ้วครอบหน้า หรือหน้าเรียบไม่มีคิ้ว ติดผนัง 1 หน้า หรือยื่นตั้งฉาก 2 หน้าพร้อมแขนยึด อัปโหลดอาร์ตของร้านเองได้ แล้วเลื่อนดิมเมอร์ดูไฟสว่างวาบออกเหมือนงานจริง',
+ desc:'กล่องไฟแบบที่ร้านทำจริง: เลือกทรงได้ 7 แบบ (สี่เหลี่ยม มุมมน วงกลม วงรี ทรงไข่ แคปซูล ไดคัทตามโลโก้) เลือกมีคิ้วครอบหน้า หรือหน้าเรียบไม่มีคิ้ว ติดผนัง หรือยื่นตั้งฉากพร้อมแขนยึด (เลือกอาร์ต 2 หน้า หรือ 1 หน้าปิดหลัง) อัปโหลดอาร์ตของร้านเองได้ แล้วเลื่อนดิมเมอร์ดูไฟสว่างวาบออกเหมือนงานจริง',
  tags:['7 ทรง','มีคิ้ว / ไม่มีคิ้ว','2 หน้า ยื่นผนัง','อัปโหลดอาร์ตเอง','ไฟวาบตามดิมเมอร์'],
  layers:['แผ่นหลัง + โมดูล LED เรียงทั่วพื้นที่','ขอบข้างอลูมิเนียม/ซิงค์พับตามทรง ทำสีตามแบรนด์ (หรืออะคริลิคขาวขอบสว่าง)','หน้าอะคริลิคขาวขุ่น + สติกเกอร์/พิมพ์ UV อาร์ต','คิ้วครอบหน้า (ถ้าเลือก) หรือหน้าเรียบเสมอขอบ','แขนยึด/ขาฉาก + พุก ติดผนัง'],
- specs:[['ความลึก','8–16 ซม. (2 หน้า 10–16 ซม.)'],['มีคิ้ว','ซ่อนรอยต่อ เปลี่ยนหน้าง่าย ทนแดดฝน'],['ไม่มีคิ้ว','ดูโมเดิร์น หน้าเรียบเต็มทรง'],['อาร์ต','ไฟล์ AI/PDF/PNG ความละเอียด ≥150 dpi ที่ขนาดจริง'],['ไฟ','≈ 90–120 W/ตร.ม.ต่อหน้า']]},
+ specs:[...FACES_SPECS,['ความลึก','8–16 ซม. (ป้ายยื่น 10–16 ซม.)'],['มีคิ้ว','ซ่อนรอยต่อ เปลี่ยนหน้าง่าย ทนแดดฝน'],['ไม่มีคิ้ว','ดูโมเดิร์น หน้าเรียบเต็มทรง'],['อาร์ต','ไฟล์ AI/PDF/PNG ความละเอียด ≥150 dpi ที่ขนาดจริง'],['ไฟ','≈ 90–120 W/ตร.ม.ต่อหน้า']]},
 {cat:6,code:'SLIM',name:'ป้ายไฟสลิม (Slim light box)',en:'Edge-lit slim light box',mount:'wall',scales:[30,60,90,120],def:1,
  opts:[{key:'side',label:'หน้า',def:'1',choices:[['1','1 หน้า'],['2','2 หน้า (แขวน)']]}],
  build(b,H,o){const W=H*1.45,d=2.5;const fr=M.alu();const frame=[{o:rect(-W/2,0,W/2,H),h:[orient(rect(-W/2+1.2,1.2,W/2-1.2,H-1.2),false)]}];
@@ -1054,21 +1058,21 @@ const ITEMS=[
  layers:['โครงกล่อง/ขอบ','แผ่นหลัง + โมดูล LED','หน้าอะคริลิคขุ่น พิมพ์/ติดสติกเกอร์','กรอบครอบหน้า'],
  specs:[['ความลึก','10–20 ซม.'],['หน้า','อะคริลิค / Flex โปร่งแสง'],['เหมาะกับ','ร้านค้าทั่วไป ร้านอาหาร ร้านสะดวกซื้อ']]},
 {cat:6,code:'A08',name:'กล่องไฟสองหน้า (ยื่นจากผนัง)',en:'Double-sided projecting sign',mount:'wall',scales:[30,45,60,90],def:1,
- opts:[{key:'form',label:'ทรง',def:'round',choices:[['round','วงกลม'],['square','สี่เหลี่ยม']]}],
+ opts:[{key:'form',label:'ทรง',def:'round',choices:[['round','วงกลม'],['square','สี่เหลี่ยม']]},FACES_OPT()],
  build(b,H,o){const D=H,d=Math.max(8,Math.min(15,H*.15));const g=new THREE.Group();const body=M.paint(0x161616,.5);const t=designTex('cafe',1024,1024);
-  const mkFace=()=>{const m=b.litMat(new THREE.MeshStandardMaterial({color:0xffffff,map:t,emissiveMap:t,emissive:0xffffff,roughness:.3}),.9);return m};
+  const mkFace=(s)=>{if(s<0&&o.faces&&o.faces!=='2')return o.faces==='1w'?b.litMat(new THREE.MeshStandardMaterial({color:0xf6f6f4,roughness:.35,name:'อะคริลิคขาวขุ่น (หลังเปล่า)'}),.8,0xfff8ee):M.paint(0x161616,.5);const m=b.litMat(new THREE.MeshStandardMaterial({color:0xffffff,map:t,emissiveMap:t,emissive:0xffffff,roughness:.3}),.9);return m};
   const off=d/2+5+D/2;
   if(o.form==='round'){b.add(mesh(new THREE.CylinderGeometry(D/2,D/2,d,64,1,true),body,[0,0,Math.PI/2]),[0,D/2,off],[0,0,0]);
-   [1,-1].forEach(s=>{const f=mesh(new THREE.CircleGeometry(D/2-.6,64),mkFace(),[0,s*Math.PI/2,0]);b.add(f,[s*d/2,D/2,off],[s*H*.3,0,0]);b.add(mesh(new THREE.TorusGeometry(D/2-.3,.5,10,64),M.metal('gold'),[0,Math.PI/2,0]),[s*(d/2+.2),D/2,off],[s*H*.38,0,0])})}
+   [1,-1].forEach(s=>{const f=mesh(new THREE.CircleGeometry(D/2-.6,64),mkFace(s),[0,s*Math.PI/2,0]);b.add(f,[s*d/2,D/2,off],[s*H*.3,0,0]);b.add(mesh(new THREE.TorusGeometry(D/2-.3,.5,10,64),M.metal('gold'),[0,Math.PI/2,0]),[s*(d/2+.2),D/2,off],[s*H*.38,0,0])})}
   else{b.add(ext([{o:rect(-D/2,0,D/2,D),h:[orient(rect(-D/2+.3,.3,D/2-.3,D-.3),false)]}],d,[INVIS,body]),[0,0,0],[0,0,0]).rotation.y=Math.PI/2;b.ex.at(-1).position.set(-d/2,0,off);b.ex.at(-1).userData.base=b.ex.at(-1).position.clone();
-   [1,-1].forEach(s=>{const f=mesh(new THREE.PlaneGeometry(D-.8,D-.8),mkFace(),[0,s*Math.PI/2,0]);b.add(f,[s*(d/2+.05),D/2,off],[s*H*.3,0,0])})}
+   [1,-1].forEach(s=>{const f=mesh(new THREE.PlaneGeometry(D-.8,D-.8),mkFace(s),[0,s*Math.PI/2,0]);b.add(f,[s*(d/2+.05),D/2,off],[s*H*.3,0,0])})}
   const arm=M.metal('black');b.add(box(2.5,2.5,off,arm),[0,D+3,off/2]);b.add(box(Math.max(10,D*.3),Math.max(10,D*.3),.6,arm),[0,D+3,.3]);
   b.add(cyl(.2,4,arm,6),[0,D+1,off-D*.25]);b.add(cyl(.2,4,arm,6),[0,D+1,off+D*.25]);
-  b.stats={watt:Math.round(D*D/1e4*2*90),area:D*D/1e4*2,depth:d}},
+  const nf=o.faces==='1z'?1:2;b.stats={watt:Math.round(D*D/1e4*nf*90),area:D*D/1e4*(o.faces&&o.faces!=='2'?1:2),depth:d}},
  desc:'กล่องไฟ 2 หน้ายื่นตั้งฉากจากผนัง มองเห็นได้ทั้งสองทิศทางของถนน (Blade sign) ทรงกลมเป็นที่นิยมของคาเฟ่และร้านในซอย',
  tags:['เห็น 2 ทิศทาง','ดึงคนเดินถนน','ทรงกลมฮิต','ขาแขวนเหล็ก'],
  layers:['ขาแขวน/แขนเหล็กยึดผนัง','ตัวกล่อง (ขอบโค้ง/พับ)','LED ด้านใน','หน้าอะคริลิค 2 ด้าน','ขอบครอบหน้า'],
- specs:[['ความลึก','8–15 ซม.'],['ขนาดยอดนิยม','Ø45–60 ซม.'],['เหมาะกับ','ร้านในซอย คาเฟ่ ร้านตัดผม']]},
+ specs:[...FACES_SPECS,['ความลึก','8–15 ซม.'],['ขนาดยอดนิยม','Ø45–60 ซม.'],['เหมาะกับ','ร้านในซอย คาเฟ่ ร้านตัดผม']]},
 /* ===== 7 print ===== */
 {cat:7,code:'A1–A7',name:'ขนาดกระดาษมาตรฐาน A1–A7',en:'ISO 216 paper sizes',mount:'wall',scales:null,keepLabels:true,
  build(b){const S=[['A1',59.4,84.1],['A2',42,59.4],['A3',29.7,42],['A4',21,29.7],['A5',14.8,21],['A6',10.5,14.8],['A7',7.4,10.5]];const tints=[0xf3d9a4,0xbfd8e8,0xf2b9a8,0xffffff,0xc8e3c2,0xd9c8ec,0xf6e48f];
@@ -1230,14 +1234,14 @@ const ITEMS=[
  desc:'อะคริลิคใสพิมพ์ UV ไดคัทตามรูป พร้อมห่วงพวงกุญแจ ใช้เป็นของแถม ของที่ระลึก สินค้าแฟนคลับ',tags:['ต้นทุนต่ำ','ยอดสั่งเยอะ','ของแถม'],
  layers:['อะคริลิคใส 3 มม. พิมพ์ UV','ตัดเลเซอร์ตามรูป','ห่วง + โซ่'],specs:[['ขนาด','5–7 ซม.'],['ขั้นต่ำ','50 ชิ้น']]},
 /* ===== 9 materials ===== */
-{cat:9,code:'MAT-FAC',name:'สีวัสดุมาตรฐานโรงงาน (บอร์ดตัวอย่างสี)',en:'Factory standard colour & finish board',mount:'wall',scales:null,keepLabels:true,
+{cat:9,code:'MAT-FAC',name:'สีวัสดุมาตรฐานโรงงาน (บอร์ดตัวอย่างสี)',en:'Factory standard colour & finish board',mount:'wall',scales:null,keepLabels:true,fitK:.66,
  opts:[{key:'chip',label:'รูปชิ้นตัวอย่าง',def:'sq',choices:[['sq','แผ่นสี่เหลี่ยม'],['A','ตัวอักษร A']]}],
- build(b,H,o){const rows=[['acrOp','อะคริลิค สีขุ่น'],['acrCl','อะคริลิค สีใส (โปร่งแสง)'],['acrMi','อะคริลิค มิลเลอร์'],['ss','สแตนเลส เงา | แฮร์ไลน์'],['pvc','พลาสวูด'],['zn','ซิงค์ทำสีโรงงาน']];const cs=9,gp=11.5,lw=44;let y=rows.length*16+6;
+ build(b,H,o){const rows=[['acrOp','อะคริลิค สีขุ่น'],['acrCl','อะคริลิค สีใส (โปร่งแสง)'],['acrMi','อะคริลิค มิลเลอร์'],['ss','สแตนเลส เงา | แฮร์ไลน์'],['pvc','พลาสวูด'],['zn','ซิงค์ทำสีโรงงาน']];const cs=16,gp=34,lw=120,rh=46;let y=rows.length*rh+8;
   b.add(box(lw+13*gp+8,y+10,1.2,M.matte(0xe9e6df,.9)),[lw/2+13*gp/2-lw/2+2,y/2+2,-.6]).userData.noShadow=true;
-  rows.forEach(([f,t],ri)=>{const yy=y-ri*16-8;b.add(label(t,{size:1.6}),[-lw/2+4,yy,.6]);FAC[f].c.forEach((c,i)=>{const m=FM(f+'.'+c[0]);const x=lw/2-8+i*gp;
-   if(o.chip==='A'){const pc=sc(A_P,cs);flatLetter(b,cs,{P:pc===undefined?A_P:A_P,t:f==='pvc'?1:f.startsWith('acr')?.5:.12,faceMat:m.face,sideMat:m.side!==m.face?m.side:undefined,gap:0});const last=b.ex.slice(-1)[0];if(last){last.position.x+=x;last.position.y+=yy-cs/2;last.userData.base.copy(last.position)}}
-   else{const ch=box(cs,cs,f==='pvc'?1:f.startsWith('acr')?.5:.15,[m.side,m.side,m.side,m.side,m.face,m.side]);b.add(ch,[x,yy,.5],[0,0,2+ri*.6])}
-   b.add(label(c[1],{size:.9}),[x,yy-cs/2-1.6,.6])})});b.stats={}},
+  rows.forEach(([f,t],ri)=>{const yy=y-ri*rh-9;b.add(label(t.replace(' (','\n(').replace(' | ','\n'),{size:7.2}),[-lw/2+12,yy,.6]);FAC[f].c.forEach((c,i)=>{const m=FM(f+'.'+c[0]);const x=lw/2-2+i*gp;
+   if(o.chip==='A'){const pc=sc(A_P,cs);flatLetter(b,cs,{P:pc===undefined?A_P:A_P,t:f==='pvc'?1:f.startsWith('acr')?.5:.12,faceMat:m.face,sideMat:m.side!==m.face?m.side:undefined,gap:0});const last=b.ex.slice(-1)[0];if(last){last.position.x+=x;last.position.y+=yy-cs/2;last.userData.base.copy(last.position);last.userData.part=`${t} · ${c[1]}`}}
+   else{const ch=box(cs,cs,f==='pvc'?1:f.startsWith('acr')?.5:.15,[m.side,m.side,m.side,m.side,m.face,m.side]);ch.userData.part=`${t} · ${c[1]}`;b.add(ch,[x,yy,.5],[0,0,2+ri*.6])}
+   {const nm=c[1].includes(' ')?c[1].replace(' ','\n'):c[1].length>5?c[1].replace(/^(มิลเลอร์|ใส)/,'$1\n'):c[1];{const two=nm.includes('\n');b.add(label(nm,{size:two?6:8.4}),[x,yy-cs/2-(two?8.6:6),.6])}}})});b.stats={}},
  desc:'บอร์ดรวมสีและผิววัสดุที่โรงงานมีเป็นสต็อกมาตรฐาน ใช้คุยกับลูกค้าก่อนผลิต: อะคริลิค (ขุ่น/ใส/มิลเลอร์) · สแตนเลส 4 สี × เงา/แฮร์ไลน์ · พลาสวูด ขาว/ดำ · ซิงค์ทำสีโรงงาน 12 สี — สีนอกเหนือจากนี้ต้องสั่งพิเศษ/ผสมสี (เพิ่มเวลาและราคา)',
  tags:['สีมาตรฐาน = ไว','สั่งพิเศษ = บวกเวลา','เทียบตัวอย่างจริงก่อนผลิต'],
  layers:['อะคริลิค 3–10 มม. (ขุ่น / ใส / มิลเลอร์)','สแตนเลส 304 หนา 1 มม. (เงา No.8 / แฮร์ไลน์ HL / PVD)','พลาสวูด 3–20 มม. เนื้อขาว / ดำ','ซิงค์ 0.8–1.2 มม. พ่นสีพียู/อบ'],
@@ -1703,14 +1707,31 @@ function stickerPro(b,o){const ct=tex(stickerCanvas(o.shape,o));ct.colorSpace=TH
  for(let i=0;i<2;i++)for(let j=0;j<3;j++){const st=stickerMesh(sz,ct,o,i===1&&j===0?peelA:0);st.rotation.x=-Math.PI/2;const x=-12-4.6+i*9.2,z=-9.4+j*9.4;b.add(st,[x,.09,z],[0,2+j,0]);if(i===1&&j===0)lst.push(st);
   const cut=mesh(new THREE.PlaneGeometry(sz,sz),new THREE.MeshBasicMaterial({map:ct,transparent:true,opacity:.07,color:0x000000,depthWrite:false}),[-Math.PI/2,0,0]);b.add(cut,[x,.065,z])}
  if(o.peel==='anim')b.tick=t=>{const a=(Math.sin(t*1.1)+1)/2*.95;lst.forEach(s=>peelSet(s,a))};
- // bottle with applied sticker
- const R=3.6,Hb=20;const prof=[[0,0],[R-.4,0],[R,.4],[R,13],[R-.3,14.5],[1.6,17.5],[1.4,18],[1.4,Hb]].map(v=>new THREE.Vector2(v[0],v[1]));
- const glass=o.bottle==='amber'?new THREE.MeshPhysicalMaterial({color:0x8a4a12,transmission:.6,roughness:.08,thickness:.4,transparent:true,opacity:.92}):new THREE.MeshPhysicalMaterial({color:0xffffff,transmission:.9,roughness:.04,thickness:.3,transparent:true,opacity:.6});
- const bt=new THREE.Group();bt.add(mesh(new THREE.LatheGeometry(prof,48),glass));bt.add(at(cyl(1.6,2.2,M.paint(0x161616,.4),24),0,Hb+.9,0));
- if(o.bottle!=='clear'){const liq=mesh(new THREE.CylinderGeometry(R-.35,R-.35,11,40),new THREE.MeshStandardMaterial({color:0x3a1806,roughness:.3,transparent:true,opacity:.85}));liq.position.y=5.9;bt.add(liq)}
- const lw=o.shape==='rect'?R*TAU*.42:7.4,lh=o.shape==='rect'?8.5:7.4;const lg=new THREE.PlaneGeometry(lw,lh,40,4);const lp=lg.attributes.position;for(let i=0;i<lp.count;i++){const x=lp.getX(i),a=x/(R+.03);lp.setXYZ(i,Math.sin(a)*(R+.03),lp.getY(i),Math.cos(a)*(R+.03))}lg.computeVertexNormals();
- const lm=stkMat(ct,o);lm.side=THREE.FrontSide;const lab_=mesh(lg,lm);lab_.position.y=7.2;bt.add(lab_);
- b.add(bt,[14,0,0],[0,0,0]);{const pt=designTex('photo',900,600);[[true,-6],[false,7]].forEach(([g,z])=>{const top=g?new THREE.MeshPhysicalMaterial({map:pt,roughness:.12,clearcoat:1,clearcoatRoughness:.02}):new THREE.MeshStandardMaterial({map:pt,roughness:.85});const w_=M.matte(0xffffff);const p=box(15,.03,10,[w_,w_,top,w_,w_,w_]);p.rotation.y=g?.12:-.08;b.add(p,[-38,.02,z],[0,3,0]);b.add(label(g?'โฟโต้ผิวมัน (Glossy)':'โฟโต้ผิวด้าน (Matte)',{size:1.3}),[-38,3,z+(g?-5.5:5.5)])})}b.add(label(`ติดบนขวดจริง · ${o.finish==='gloss'?'ผิวมัน':'ผิวด้าน'}`,{size:1.4}),[14,Hb+6,0]);b.add(label('แผ่นสติกเกอร์ (Liner) · ลอกออกได้',{size:1.4}),[-12,4,-17]);b.stats={}}
+ // real 250 ml glass bottle (lathe profile: punt · heel · body · shoulder · neck · bead · threads) + cap with knurl
+ const R=3.2,Hb=19.6;const V=(a)=>a.map(v=>new THREE.Vector2(v[0],v[1]));
+ const outer=V([[0,.55],[1.4,.35],[2.4,.05],[2.9,0],[3.12,.14],[R,.5],[R,12.4],[3.16,12.9],[3.0,13.6],[2.6,14.6],[2.05,15.5],[1.55,16.3],[1.36,16.9],[1.34,17.5],[1.62,17.62],[1.66,17.9],[1.62,18.15],[1.4,18.2],[1.4,19.5],[1.2,19.6]]);
+ const amber=o.bottle==='amber';const glass=new THREE.MeshPhysicalMaterial({color:amber?0xb06a2a:0xf2f6f4,transmission:amber?.82:.96,roughness:.04,thickness:.35,ior:1.52,attenuationColor:new THREE.Color(amber?0x6a2c06:0xd8efe6),attenuationDistance:amber?1.2:12,clearcoat:1,clearcoatRoughness:.03,specularIntensity:1,transparent:true,side:THREE.DoubleSide,name:amber?'แก้วสีชา':'แก้วใส'});
+ const bt=new THREE.Group();const gb=mesh(new THREE.LatheGeometry(outer,72),glass);gb.castShadow=true;bt.add(gb);
+ // liquid follows the inside wall, fill line + meniscus
+ const fill=14.4;const inner=V([[0,.8],[1.3,.6],[2.3,.32],[2.86,.3],[R-.24,.62],[R-.24,12.3],[2.9,13.4],[2.5,fill]]);const liqM=new THREE.MeshPhysicalMaterial({color:amber?0x4a1c05:0x7a3a10,transmission:.35,roughness:.05,thickness:2,ior:1.34,transparent:true,opacity:.96,name:'เครื่องดื่ม'});
+ bt.add(mesh(new THREE.LatheGeometry(inner,64),liqM));const men=mesh(new THREE.CircleGeometry(2.5,48),liqM,[-Math.PI/2,0,0]);men.position.y=fill;bt.add(men);
+ // thread helix on the finish
+ {const pts=[];for(let k=0;k<=160;k++){const a=k/160*TAU*2.2;pts.push(new THREE.Vector3(Math.cos(a)*1.44,18.35+k/160*.95,Math.sin(a)*1.44))}const th=mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),180,.07,6,false),glass);bt.add(th)}
+ // cap: knurled skirt + top, liner visible from the side
+ const capM=o.bottle==='amber'?M.paint(0x141414,.35):M.metal('gold');const cap=new THREE.Group();cap.add(at(cyl(1.74,1.7,capM,48),0,0,0));cap.add(at(cyl(1.6,.12,capM,48),0,.88,0));
+ for(let k=0;k<64;k++){const a=k/64*TAU;const r_=box(.12,1.5,.14,capM);r_.position.set(Math.cos(a)*1.76,0,Math.sin(a)*1.76);r_.rotation.y=-a;cap.add(r_)}cap.add(at(cyl(1.76,.18,capM,48),0,-.82,0));cap.position.y=19.15;bt.add(cap);
+ // wrap-around label on the straight body
+ const lw=o.shape==='rect'?R*TAU*.42:6.6,lh=o.shape==='rect'?7.6:6.6;const lg=new THREE.PlaneGeometry(lw,lh,48,4);const lp=lg.attributes.position;for(let i=0;i<lp.count;i++){const x=lp.getX(i),a=x/(R+.025);lp.setXYZ(i,Math.sin(a)*(R+.025),lp.getY(i),Math.cos(a)*(R+.025))}lg.computeVertexNormals();
+ const lm=stkMat(ct,o);lm.side=THREE.FrontSide;const lab_=mesh(lg,lm);lab_.position.y=6.6;bt.add(lab_);
+ // wide-mouth jar with lid sticker
+ const jar=new THREE.Group();const jo=V([[0,.4],[2.6,.2],[3.7,0],[4.0,.3],[4.1,1],[4.1,7.2],[3.9,7.8],[3.5,8.2],[3.5,9.1],[3.3,9.2]]);const jg=mesh(new THREE.LatheGeometry(jo,72),new THREE.MeshPhysicalMaterial({color:0xf4f7f6,transmission:.95,roughness:.03,thickness:.4,ior:1.5,clearcoat:1,transparent:true,side:THREE.DoubleSide,name:'แก้วโหล'}));jg.castShadow=true;jar.add(jg);
+ jar.add(at(mesh(new THREE.CylinderGeometry(3.85,3.85,6.2,48),new THREE.MeshStandardMaterial({color:0xd9a441,roughness:.55,name:'ขนม/คุกกี้'})),0,3.6,0));
+ const lid=new THREE.Group();lid.add(at(cyl(3.75,1.3,M.metal('gold'),64),0,0,0));lid.add(at(mesh(new THREE.TorusGeometry(3.7,.16,8,64),M.metal('gold'),[Math.PI/2,0,0]),0,.62,0));const ls=mesh(new THREE.CircleGeometry(3.1,64),stkMat(ct,o),[-Math.PI/2,0,0]);ls.position.y=.67;lid.add(ls);lid.position.y=9.65;jar.add(lid);
+ // kraft paper cup with sleeve sticker
+ const cup=new THREE.Group();const co=V([[0,.3],[2.6,.3],[2.65,0],[3.15,0],[4.3,11.6],[4.55,11.7],[4.55,12.0],[4.3,12.05]]);const cm=new THREE.MeshStandardMaterial({map:paperTex('','#c9a77b'),roughness:.85,side:THREE.DoubleSide,name:'แก้วกระดาษคราฟท์'});const cg=mesh(new THREE.LatheGeometry(co,64),cm);cg.castShadow=true;cup.add(cg);
+ {const cl=new THREE.PlaneGeometry(6,6,32,4),cp=cl.attributes.position;for(let i=0;i<cp.count;i++){const y=cp.getY(i)+6,r_=3.15+(y/11.6)*1.15+.04,a=cp.getX(i)/r_;cp.setXYZ(i,Math.sin(a)*r_,y,Math.cos(a)*r_)}cl.computeVertexNormals();cup.add(mesh(cl,stkMat(ct,o)))}
+ b.add(jar,[35,0,-6],[4,0,0]);b.add(cup,[23,0,11],[6,0,0]);b.add(label('ฉลากโหล/ฝา + แก้วกระดาษ',{size:1.3}),[30,16,0]);
+ b.add(bt,[14,0,0],[0,0,0]);{const pt=designTex('photo',900,600);[[true,-6],[false,7]].forEach(([g,z])=>{const top=g?new THREE.MeshPhysicalMaterial({map:pt,roughness:.12,clearcoat:1,clearcoatRoughness:.02}):new THREE.MeshStandardMaterial({map:pt,roughness:.85});const w_=M.matte(0xffffff);const p=box(15,.03,10,[w_,w_,top,w_,w_,w_]);p.rotation.y=g?.12:-.08;b.add(p,[-38,.02,z],[0,3,0]);b.add(label(g?'โฟโต้ผิวมัน (Glossy)':'โฟโต้ผิวด้าน (Matte)',{size:1.3}),[-38,3,z+(g?-5.5:5.5)])})}b.add(label(`ขวดแก้วจริง 250 มล. · ${o.finish==='gloss'?'ฉลากผิวมัน':'ฉลากผิวด้าน'}`,{size:1.4}),[14,Hb+6,0]);b.add(label('แผ่นสติกเกอร์ (Liner) · ลอกออกได้',{size:1.4}),[-12,4,-17]);b.stats={}}
 
 /* ---------- vinyl with real grommet logic ---------- */
 function vinylPro(b,H,o){const r=+o.ratio||3;const W=H*r;const sp=+o.sp||50;const hem=Math.min(4,H*.05);const t=artFor(o,r,'vinyl');
@@ -1734,7 +1755,7 @@ function rollupPro(b,o){const W=+o.w||80,H=200;const base=8;const t=artFor(o,W/H
  [-1,1].forEach(s=>{const f=box(3,1.2,26,M.alu(),.4);f.rotation.y=s*.35;b.add(f,[s*W*.3,.6,0])});
  const pole=new THREE.Group();[0,1,2].forEach(i=>pole.add(at(cyl(.9-i*.08,H/3+2,M.alu(),12),0,base+H/6+i*H/3,0)));b.add(pole,[0,0,-2.5],[0,0,-H*.1]);
  const ban=mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshStandardMaterial({map:t,roughness:.65,side:THREE.DoubleSide}));const rail=box(W+.6,2.6,2.2,M.alu(),.4);b.add(ban,[0,0,1.5],[0,0,H*.08]);b.add(rail,[0,0,1.3],[0,0,H*.08]);
- const setP=p=>{p=Math.max(.02,p);const h=H*p;ban.scale.set(W,h,1);ban.userData.base.set(0,base+h/2,1.5);rail.userData.base.set(0,base+h+1,1.3);t.repeat.set(1,p);t.offset.set(0,1-p)};
+ const setP=p=>{p=Math.max(.02,p);const h=H*p;ban.scale.set(W,h,1);ban.userData.base.set(0,base+h/2,1.5);rail.userData.base.set(0,base+h+1,1.3);ban.position.copy(ban.userData.base);rail.position.copy(rail.userData.base);t.repeat.set(1,p);t.offset.set(0,1-p)};
  const P={up:1,mid:.55,down:.02}[o.state];setP(P??1);if(o.state==='anim')b.tick=tt=>{const c=(tt*.25)%2;const p=c<1?c:2-c;setP(.02+.98*(p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2))};
  b.stats={area:W*H/1e4}}
 
@@ -1774,15 +1795,29 @@ function menuStand(b,o){const W=50,H=80,ang=.16,st=M.paint(0x161616,.45);const t
   const pull=o.slide==='out'?28:0;const brd=new THREE.Group();brd.add(at(box(49.5,70,.3,M.foamSide()),0,0,0));brd.add(at(mesh(new THREE.PlaneGeometry(48.5,69),new THREE.MeshStandardMaterial({map:t,roughness:.85})),0,0,.17));brd.position.set(0,-H/2-3+pull,.6);g.add(brd);
   g.rotation.x=-s*ang;if(s<0)g.rotation.y=Math.PI;b.add(g,[0,Hy,s*1.5],[0,0,s*25])});
  b.add(label('ป้ายตั้งเปลี่ยนเมนู 50×80 · แผ่นพลาสวูด 3 มม. 49.5×70 สอดเปลี่ยนได้',{size:2.6}),[0,Hy+10,0]);b.stats={area:49.5*70*2/1e4}}
-function easel(b,o){const wm=M.wood();const t=o.board==='chalk'?null:artFor(o,60/90,'poster');const lean=.12;
- const legs=[[-28,0,10],[28,0,10]];legs.forEach(([x,y,z])=>{const l=cyl(1.4,150,wm,8);l.rotation.z=-Math.sign(x)*.1;l.rotation.x=-lean;b.add(l,[x*.75,75,z-9])});const back=cyl(1.4,140,wm,8);back.rotation.x=.38;b.add(back,[0,68,-35]);
- b.add(box(4,150,2.5,wm),[0,75,-1],[0,0,0]);b.add(box(62,2.5,7,wm),[0,55,6],[0,0,8]);b.add(box(10,3,4,wm),[0,147,-1]);
+function easel(b,o){const wm=M.wood();const t=o.board==='chalk'?null:artFor(o,60/90,'poster');const blk=M.paint(0x1b1b1b,.4),stl=M.metal?M.metal('hair'):M.alu();
+ const rod=(p,q,w,d,m,ex=[0,0,0])=>{const P=new THREE.Vector3(...p),Q=new THREE.Vector3(...q),dir=Q.clone().sub(P),L=dir.length();const r=box(w,L,d,m,Math.min(w,d)*.18);r.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());const mid=P.add(Q).multiplyScalar(.5);b.add(r,[mid.x,mid.y,mid.z],ex);r.castShadow=true;return r};
+ // A-frame: two front legs meet near the top, centre mast, hinged back leg
+ const TOPY=172,lean=.12,zf=y=>14-y*lean;
+ rod([-30,0,zf(0)],[-3.2,TOPY-6,zf(TOPY-6)],3.2,2.2,wm);rod([30,0,zf(0)],[3.2,TOPY-6,zf(TOPY-6)],3.2,2.2,wm);
+ rod([0,42,zf(42)-2.6],[0,TOPY+8,zf(TOPY+8)-2.6],3.6,2.4,wm);
+ rod([0,TOPY-10,zf(TOPY-10)-5],[0,0,-62],3.2,2.2,wm,[0,0,-6]);
+ b.add(cylZ(1.1,9,stl,12),[0,TOPY-10,zf(TOPY-10)-3.6]);
+ // cross brace between front legs + chain to back leg
+ const yb=34,xb=30-(yb/(TOPY-6))*26.8;rod([-xb,yb,zf(yb)],[xb,yb,zf(yb)],2.4,1.8,wm);
+ const yc=48,zb=zf(yc)-3,zk=-62+(yc/(TOPY-10))*(zf(TOPY-10)-5+62);for(let i=0;i<10;i++){const z=zb+(zk-zb)*(i+.5)/10;const lk=new THREE.Mesh(new THREE.TorusGeometry(.55,.14,6,10),stl);lk.rotation.set(i%2?Math.PI/2:0,Math.PI/2,0);b.add(lk,[0,yc-Math.sin(i/9*Math.PI)*3,z])}
+ // tray (ledge) with lip, adjustable by knob on the mast
+ const TY=62,tz=zf(TY);const tray=new THREE.Group();tray.add(at(box(68,2.4,8,wm,.5),0,0,0));tray.add(at(box(68,3.6,1.2,wm,.3),0,2.4,3.6));tray.add(at(box(6,8,4,wm,.6),0,-3,-4));tray.add(at(cylZ(1.6,2,blk,16),0,-3,-6.6));tray.rotation.x=-lean;b.add(tray,[0,TY,tz+3],[0,0,8]);
+ // board resting on the tray, top clamp holding it
  const g=new THREE.Group();g.add(at(box(60,90,1.8,o.board==='chalk'?[wm,wm,wm,wm,M.matte(0x1d211f,.95),wm]:[wm,wm,wm,wm,new THREE.MeshStandardMaterial({map:t,roughness:.75}),wm]),0,0,0));
- g.add(at(ext([{o:rect(-30,-45,30,45),h:[orient(rect(-27.5,-42.5,27.5,42.5),false)]}],1.2,wm),0,0,.9));if(o.board==='chalk'){const ct=tex(cv(600,900,(x,w,h)=>{x.fillStyle='rgba(0,0,0,0)';x.clearRect(0,0,w,h);x.fillStyle='#f4f1e8';x.textAlign='center';x.font='700 90px Sriracha, Prompt';x.fillText('Welcome',w/2,h*.28);x.font='500 54px Sriracha, Prompt';['Coffee 55.-','Latte 65.-','Cake 89.-'].forEach((s,i)=>x.fillText(s,w/2,h*(.48+i*.12)))}));g.add(at(mesh(new THREE.PlaneGeometry(55,85),new THREE.MeshBasicMaterial({map:ct,transparent:true,opacity:.92})),0,0,.95))}
- g.rotation.x=-lean;b.add(g,[0,56+45,4],[0,0,25]);b.add(label('ขาตั้งไม้ สูง 150 ซม. · บอร์ด 60×90 · วางบนถาด 55 ซม.',{size:3}),[0,165,0]);b.stats={area:.54}}
+ g.add(at(ext([{o:rect(-30,-45,30,45),h:[orient(rect(-27.5,-42.5,27.5,42.5),false)]}],1.2,wm),0,0,.9));if(o.board==='chalk'){const ct=tex(cv(600,900,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle='#f4f1e8';x.textAlign='center';x.font='700 90px Sriracha, Prompt';x.fillText('Welcome',w/2,h*.28);x.font='500 54px Sriracha, Prompt';['Coffee 55.-','Latte 65.-','Cake 89.-'].forEach((s,i)=>x.fillText(s,w/2,h*(.48+i*.12)))}));g.add(at(mesh(new THREE.PlaneGeometry(55,85),new THREE.MeshBasicMaterial({map:ct,transparent:true,opacity:.92})),0,0,.95))}
+ g.rotation.x=-lean;const gy=TY+1.2+45;b.add(g,[0,gy,zf(gy)+3.2],[0,0,25]);
+ const cy=gy+45+1.5;const cl=new THREE.Group();cl.add(at(box(10,3,7,wm,.5),0,0,1.6));cl.add(at(box(10,4,1.2,wm,.3),0,-2.4,4.6));cl.add(at(cylZ(1.4,2,blk,16),0,0,-2.6));cl.rotation.x=-lean;b.add(cl,[0,cy,zf(cy)],[0,0,10]);
+ [[-30,0],[30,0]].forEach(([x])=>b.add(cyl(1.9,1,M.rubber?M.rubber(0x222222):blk,12),[x,.5,zf(0)]));b.add(cyl(1.7,1,M.rubber?M.rubber(0x222222):blk,12),[0,.5,-62]);
+ b.add(label('ขาตั้งไม้ทรง A สูง 180 ซม. · ถาดรับบอร์ด 60×90 ปรับระดับได้ · ขาหลังพับเก็บ',{size:3}),[0,TOPY+22,0]);b.stats={area:.54}}
 function bladeZinc(b,o){const D={S:35,M:45,L:55}[o.size]||45;const col=(TOA.find(c=>c[0]===o.col)||TOA[1])[2];const zm=M.paint(col,.45);const th=2.2;
  let pc;if(o.shape==='circle')pc=[{o:circ(0,0,D/2,72),h:[]}];else if(o.shape==='hex')pc=[{o:Array.from({length:6},(_,i)=>[Math.cos(i/6*TAU)*D/2,Math.sin(i/6*TAU)*D/2]),h:[]}];else pc=[{o:rrect(D,D,2).map(v=>[v[0],v[1]-D/2]),h:[]}];
- const G=new THREE.Group();G.add(ext(pc,th,zm,.3));const t=artFor(o,1,'cafe');[th+.36,-.36].forEach((z,i)=>{const f=planeUV(pc.map(q=>({o:offset(q.o,-2),h:[]})),new THREE.MeshStandardMaterial({map:t,roughness:.75}));f.position.z=z;if(i)f.rotation.y=Math.PI;G.add(f)});
+ const G=new THREE.Group();G.add(ext(pc,th,zm,.3));const t=artFor(o,1,'cafe');[th+.36,-.36].forEach((z,i)=>{if(i&&o.faces==='1z')return;const f=planeUV(pc.map(q=>({o:offset(q.o,-2),h:[]})),new THREE.MeshStandardMaterial({map:t,roughness:.75}));f.position.z=z;if(i)f.rotation.y=Math.PI;G.add(f)});
  const off=12,yc=0;G.rotation.y=Math.PI/2;b.add(G,[-th/2,yc,off+D/2],[0,0,0]);const bm=M.paint(0x161616,.4);const round=o.br.startsWith('round');const arm=(len,pos,rot)=>{const m=round?cyl(1.3,len,bm,16):box(2.5,len,2.5,bm);m.rotation.set(...rot);b.add(m,pos)};
  if(o.br.endsWith('side')){arm(off+2,[0,yc,(off+2)/2],[Math.PI/2,0,0]);b.add(box(.6,6,8,bm),[0,yc,off+1.6]);b.add(round?cylZ(5,.6,bm,24):box(10,10,.6,bm),[0,yc,.3])}
  else{const ytop=yc+D/2+6;arm(off+D*.6,[0,ytop,(off+D*.6)/2],[Math.PI/2,0,0]);b.add(box(.6,7,6,bm),[0,ytop-4,off+D/2]);b.add(round?cylZ(5,.6,bm,24):box(10,10,.6,bm),[0,ytop,.3])}
@@ -1821,8 +1856,8 @@ ITEMS.push(
  desc:'โครงเหล็กพับทำสีดำ มีรางสอดแผ่นเมนูพลาสวูด 3 มม. ขนาด 49.5×70 ซม. ติดสติกเกอร์อาร์ต 2 ด้านเคลือบด้าน เปลี่ยนเมนูได้โดยไม่ต้องทำโครงใหม่',tags:['เปลี่ยนเมนูได้','2 หน้า','โครงเหล็กพับ'],layers:['โครงเหล็กพับ ทำสีดำ','รางสอด 3 ด้าน','แผ่นพลาสวูด 3 มม. 49.5×70','สติกเกอร์อาร์ต + เคลือบด้าน 2 ด้าน'],specs:[['ขนาด','50×80 ซม.'],['แผ่นสอด','49.5×70 ซม. พลาสวูด 3 มม.']]},
 {cat:12,code:'EASEL',name:'ขาตั้งไม้ 150 ซม. + บอร์ด 60×90',en:'Wooden easel stand',mount:'floor',scales:null,artUpload:true,opts:[{key:'board',label:'บอร์ด',def:'chalk',choices:[['chalk','กระดานดำ (เขียนชอล์ก)'],['art','บอร์ดพิมพ์อาร์ต']]},artOpt],build(b,H,o){easel(b,o)},
  desc:'ขาตั้งไม้ทรงสามขา สูง 150 ซม. ถาดรองบอร์ดสูง 55 ซม. วางบอร์ด 60×90 ซม. ใช้เป็นป้ายต้อนรับ เมนูหน้าร้าน งานแต่ง',tags:['ลุคอบอุ่น','พับเก็บได้','เปลี่ยนบอร์ดได้'],layers:['ขาไม้ 3 ขา','ถาดรองปรับระดับ','บอร์ด 60×90 (กระดานดำ/โฟมบอร์ด/พลาสวูด)'],specs:[['สูง','150 ซม.'],['บอร์ด','60×90 ซม.'],['ถาด','55 ซม. จากพื้น']]},
-{cat:12,code:'BLADE-ZN',name:'ป้ายยื่นซิงค์ (ไม่มีไฟ)',en:'Zinc blade sign + brackets',mount:'wall',scales:null,artUpload:true,opts:[{key:'shape',label:'ทรง',def:'circle',choices:[['square','สี่เหลี่ยม'],['circle','วงกลม'],['hex','หกเหลี่ยม']]},{key:'size',label:'ขนาด',def:'M',choices:[['S','S 35 ซม.'],['M','M 45 ซม.'],['L','L 55 ซม.']]},{key:'br',label:'ขายึด',def:'box-side',choices:[['box-side','เหล็กกล่อง ยึดข้าง'],['box-top','เหล็กกล่อง ยึดบน'],['round-side','เหล็กกลม ยึดข้าง'],['round-top','เหล็กกลม ยึดบน']]},{key:'col',label:'สีพ่นโรงงาน (12 สี)',swatch:true,def:'black',choices:TOA},artOpt],build(b,H,o){bladeZinc(b,o)},
- desc:'ป้ายยื่นซิงค์พับขอบ 2 หน้า (แบบ 101Printhouse × yongyong) ทรงสี่เหลี่ยม วงกลม หกเหลี่ยม ขนาด S35 / M45 / L55 พร้อมขาเหล็กกล่องหรือเหล็กกลม ยึดข้างหรือยึดบน เพลทยึดผนังสี่เหลี่ยม/กลม',tags:['2 หน้า','3 ทรง × 3 ขนาด','ขายึด 4 แบบ'],layers:['ซิงค์พับขอบ 2 แผ่นประกบ','พ่นสี + สติกเกอร์อาร์ต 2 ด้าน','ขาเหล็กกล่อง/กลม + แผ่นหูยึด','เพลทผนัง + พุก'],specs:[['ขนาด','S 35 / M 45 / L 55 ซม.'],['ขายึด','กล่อง/กลม · ยึดข้าง/ยึดบน'],['ยื่นจากผนัง','~12 ซม. + ขนาดป้าย']]},
+{cat:12,code:'BLADE-ZN',name:'ป้ายยื่นซิงค์ (ไม่มีไฟ)',en:'Zinc blade sign + brackets',mount:'wall',scales:null,artUpload:true,opts:[{key:'shape',label:'ทรง',def:'circle',choices:[['square','สี่เหลี่ยม'],['circle','วงกลม'],['hex','หกเหลี่ยม']]},{key:'size',label:'ขนาด',def:'M',choices:[['S','S 35 ซม.'],['M','M 45 ซม.'],['L','L 55 ซม.']]},{key:'br',label:'ขายึด',def:'box-side',choices:[['box-side','เหล็กกล่อง ยึดข้าง'],['box-top','เหล็กกล่อง ยึดบน'],['round-side','เหล็กกลม ยึดข้าง'],['round-top','เหล็กกลม ยึดบน']]},{key:'col',label:'สีพ่นโรงงาน (12 สี)',swatch:true,def:'black',choices:TOA},{key:'faces',label:'อาร์ตหน้าป้าย',def:'2',choices:[['2','2 หน้า · สติกเกอร์อาร์ตทั้งสองด้าน'],['1z','1 หน้า · ด้านหลังพ่นสีเปล่า']]},artOpt],build(b,H,o){bladeZinc(b,o)},
+ desc:'ป้ายยื่นซิงค์พับขอบ 2 หน้า (แบบ 101Printhouse × yongyong) ทรงสี่เหลี่ยม วงกลม หกเหลี่ยม ขนาด S35 / M45 / L55 พร้อมขาเหล็กกล่องหรือเหล็กกลม ยึดข้างหรือยึดบน เพลทยึดผนังสี่เหลี่ยม/กลม',tags:['2 หน้า','3 ทรง × 3 ขนาด','ขายึด 4 แบบ'],layers:['ซิงค์พับขอบ 2 แผ่นประกบ','พ่นสี + สติกเกอร์อาร์ต 2 ด้าน','ขาเหล็กกล่อง/กลม + แผ่นหูยึด','เพลทผนัง + พุก'],specs:[['อาร์ต 2 หน้า','เห็นได้ทั้งสองทิศทาง · สติกเกอร์ 2 แผ่น'],['อาร์ต 1 หน้า','ประหยัดค่าสติกเกอร์ · หลังพ่นสีเปล่า · เหมาะเมื่อมองเห็นทางเดียว'],['ขนาด','S 35 / M 45 / L 55 ซม.'],['ขายึด','กล่อง/กลม · ยึดข้าง/ยึดบน'],['ยื่นจากผนัง','~12 ซม. + ขนาดป้าย']]},
 {cat:12,code:'STANDY',name:'สแตนดี้ไดคัท (Standee)',en:'Die-cut standee',mount:'floor',scales:[120,160,180],def:1,artUpload:true,useText:true,opts:[artOpt],build(b,H,o){standy(b,H,o)},
  desc:'ภาพคน/ตัวการ์ตูนขนาดจริง พิมพ์ติดฟิวเจอร์บอร์ดหรือโฟมบอร์ด 5 มม. ไดคัทตามรูป มีขาค้ำด้านหลัง อัปโหลด PNG พื้นใสเพื่อไดคัทตามทรงภาพ',tags:['ไดคัทตามรูป','ขนาดเท่าคนจริง','ถ่ายรูปคู่ได้'],layers:['อาร์ตพิมพ์ Inkjet + เคลือบ','ฟิวเจอร์บอร์ด/โฟมบอร์ด 5 มม.','ไดคัทตามทรง','ขาค้ำหลังพับได้'],specs:[['สูง','120 / 160 / 180 ซม.'],['ไฟล์','PNG พื้นใส / AI มีเส้นไดคัท']]},
 {cat:2,code:'101-CAT',name:'แคตตาล็อกตัวอักษร 101SIGN (เทียบ 8 แบบ)',en:'101SIGN letter type catalog',mount:'wall',scales:[15,30,60],def:1,build(b,H){letterCatalog(b,H)},
@@ -2104,7 +2139,7 @@ function studioBg(n){const k=n?'bgN':'bgD';if(ST[k])return ST[k];const c=documen
  if(n){g.addColorStop(0,'#1b1e24');g.addColorStop(1,'#07080a')}else{g.addColorStop(0,'#c9ccd1');g.addColorStop(.62,'#a7abb2');g.addColorStop(1,'#7d828a')}x.fillStyle=g;x.fillRect(0,0,16,512);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return ST[k]=t}
 function solidBox(root){const bb=new THREE.Box3();root.updateMatrixWorld(true);root.traverse(o=>{if(!o.isMesh||!o.visible)return;let p=o;while(p){if(!p.visible)return;p=p.parent}const m=Array.isArray(o.material)?o.material[0]:o.material;if(m&&(m.blending===THREE.AdditiveBlending||m.isShadowMaterial||(m.transparent&&m.opacity<.05&&!m.transmission)))return;bb.expandByObject(o)});return bb}
 function studioize(fit){
- stage.children.forEach(o=>{if(o!==content)o.visible=false});content.traverse(o=>{if((o.isSprite||o.userData.label)&&!S.item?.keepLabels)o.visible=false});
+ stage.children.forEach(o=>{if(o!==content)o.visible=false});content.traverse(o=>{if(o.userData.base&&o.userData.ex)o.position.copy(o.userData.base).addScaledVector(o.userData.ex,S.ex||0)});builds.forEach(b=>{if(b.tick&&S.item&&S.item.mount!=='wall')try{b.tick(0)}catch(e){}});content.updateMatrixWorld(true);content.traverse(o=>{if((o.isSprite||o.userData.label)&&!S.item?.keepLabels)o.visible=false});
  const cb=solidBox(content);if(cb.isEmpty())cb.setFromObject(content);
  const c=cb.getCenter(new THREE.Vector3()),sz=cb.getSize(new THREE.Vector3());
  const piv=new THREE.Group();piv.position.set(c.x,0,c.z);stage.add(piv);stage.remove(content);piv.add(content);content.position.x-=c.x;content.position.z-=c.z;const lift=(ST.wall&&S.item&&S.item.mount==='wall')?Math.max(0,Math.min(260,165-sz.y*.55)):0;content.position.y+=3-cb.min.y+lift;piv.rotation.y=ST.ang;ST.pivot=piv;
@@ -2119,7 +2154,7 @@ function studioize(fit){
   const wz=S.item&&S.item.mount!=='wall'?cb.min.z-Math.max(15,Rm*.4):cb.min.z;const wl=mesh(new THREE.PlaneGeometry(span,span),wm);wl.position.set(c.x,span/2-.01,wz-.02);wl.receiveShadow=true;boxUV1(wl.geometry,wm.userData.tile||100);stage.add(wl);
   const gr=mesh(new THREE.PlaneGeometry(span,span),gm,[-Math.PI/2,0,0]);gr.position.set(c.x,-.02,wz+span/2);gr.receiveShadow=true;boxUV1(gr.geometry,gm.userData.tile||160);stage.add(gr);sh.visible=false;
   sun.position.set(c.x+Rm*1.05,H+Rm*1.15,c.z+Rm*1.35);rim.intensity=.15}
- if(fit){const fov=camera.fov*Math.PI/180;const rad=Math.max(10,Math.hypot(sz.x,sz.y,sz.z)/2);const asp=Math.min(1,camera.aspect);const dist=rad/Math.sin(fov/2)/Math.sqrt(asp)*1.12;
+ if(fit){const fov=camera.fov*Math.PI/180;const rad=Math.max(10,Math.hypot(sz.x,sz.y,sz.z)/2);const asp=Math.min(1,camera.aspect);const dist=rad/Math.sin(fov/2)/Math.sqrt(asp)*1.12*(S.item&&S.item.fitK||1);
   camera.position.copy(t).addScaledVector(new THREE.Vector3(0,.28,1).normalize(),dist);controls.target.copy(t);camera.near=Math.max(.1,dist/300);camera.far=dist*40;camera.updateProjectionMatrix();controls.minDistance=rad*.25;controls.maxDistance=dist*4}}
 function stTick(dt){if(ST.on&&ST.spin&&!ST.wall&&ST.pivot&&!LP.fly){ST.ang+=dt*ST.speed;ST.pivot.rotation.y=ST.ang}}
 function stAngle(a){ST.spin=false;ST.ang=a;if(ST.pivot)ST.pivot.rotation.y=a;$('#stPlay').textContent='▶ หมุน 360°'}
